@@ -1,3 +1,19 @@
+## 深度版 v2
+
+首屏改成选型仪表盘：4 张实时指标卡、多条折线的得分图、两套权重和两套排名都在一屏里。
+
+方案 A 和方案 B 同时算排名，自动标出换位的供应商和换位主因；价格、交期、质量、服务都能单独设必达线，没过线的标红，总分第一也不建议直接选为首选。
+
+排名和换位原因可以导出 Excel 和 CSV；方案存成 JSON 后断网也能原样还原；评估单打印成一页白底 A4。原来的单套评分页保留在 `classic.html`。
+
+## Deep version v2
+
+The first screen is now a selection dashboard: four live figures, a multi-line score chart, two weight plans and two rankings on one screen.
+
+Plan A and Plan B are ranked at the same time, with every supplier that changed place and the main cause. Price, delivery, quality and service can each have a floor; a supplier below one is marked red and is not advised as first choice, even with the top total.
+
+Rankings and causes export to Excel and CSV, a plan saved as JSON restores exactly without a network, and the evaluation sheet prints on one white A4 page. The single-plan page is kept as `classic.html`.
+
 # 1.1.0
 
 ## 简体中文

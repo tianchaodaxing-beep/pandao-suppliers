@@ -1,0 +1,14 @@
+:root {
+  --green: #2563eb;
+  --green-wash: #eaf1ff;
+}
+.notice.show,
+.status-pill.tone-healthy,
+.weight-sum.is-ok {
+  color: #1d4ed8;
+  border-color: #c9dafd;
+}
+.stacked-seg.tone-healthy,
+.legend-dot.tone-healthy {
+  background: #0e9aa7;
+}

@@ -40,9 +40,9 @@
       ...[["价格评分","price"],["质量评分","quality"],["交期评分","delivery"],["服务评分","service"]].map(([label,key])=>({label,key,type:"number",default:0}))
     ],
     examples:[
-      {supplier:"演示供应商甲",price:80,quality:90,delivery:75,service:85},
-      {supplier:"演示供应商乙",price:85,quality:80,delivery:90,service:75},
-      {supplier:"演示供应商丙",price:70,quality:95,delivery:80,service:90}
+      {supplier:"松塔工厂",price:80,quality:90,delivery:75,service:85},
+      {supplier:"青禾供应",price:85,quality:80,delivery:90,service:75},
+      {supplier:"云杉制造",price:70,quality:95,delivery:80,service:90}
     ],
     parameters:[["价格权重（%）","price",25,"number"],["质量权重（%）","quality",35,"number"],["交期权重（%）","delivery",25,"number"],["服务权重（%）","service",15,"number"]],
     calculateLabel:"比较供应商",

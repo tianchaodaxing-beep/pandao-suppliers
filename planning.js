@@ -537,9 +537,9 @@
        params:{price:30,quality:35,delivery:20,service:15},
        rows:[
          {supplier:"深圳华越工厂",price:88,quality:92,delivery:74,service:80},
-         {supplier:"义乌捷达实业",price:95,quality:48,delivery:88,service:70},
+         {supplier:"星川工艺厂",price:95,quality:48,delivery:88,service:70},
          {supplier:"越南海防制造",price:82,quality:85,delivery:66,service:72},
-         {supplier:"东莞长虹五金",price:76,quality:58,delivery:92,service:66}
+         {supplier:"青石五金坊",price:76,quality:58,delivery:92,service:66}
        ]},
       {key:"logistics-carrier",label:"3PL 与物流承运商",labelEn:"3PL and freight carriers",market:"CNY",
        params:{price:25,quality:30,delivery:30,service:15},
@@ -552,9 +552,9 @@
       {key:"packaging-vendor",label:"包装与耗材供应商",labelEn:"Packaging vendors",market:"CNY",
        params:{price:35,quality:30,delivery:20,service:15},
        rows:[
-         {supplier:"雅昌彩印包装",price:80,quality:94,delivery:78,service:86},
-         {supplier:"恒丰纸业",price:92,quality:76,delivery:84,service:72},
-         {supplier:"绿源环保包材",price:74,quality:88,delivery:64,service:70}
+         {supplier:"北辰彩印坊",price:80,quality:94,delivery:78,service:86},
+         {supplier:"晴川纸品厂",price:92,quality:76,delivery:84,service:72},
+         {supplier:"松风环保包材",price:74,quality:88,delivery:64,service:70}
        ]}
     ]
   };

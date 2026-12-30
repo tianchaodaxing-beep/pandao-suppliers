@@ -126,6 +126,7 @@
   'use strict';
   const extra={
     "本机计算 · 不上传":"Computed locally · never uploaded",
+    "恢复初始":"Reset",
     "演示数据":"Demo data",
     "示例资料":"Sample data",
     "手动资料":"Manual input",

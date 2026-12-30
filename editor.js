@@ -270,7 +270,7 @@
     form.addEventListener("change",e=>{snapshot("form:"+((e.target&&e.target.name)||""));markEdited();schedule();});
     input.append(edit,pages,U.actions(
       U.button("添加一行",()=>{if(records.length>=20000)throw Error("单次最多20,000行");snapshot("add");records.push(Object.fromEntries(config.columns.map(c=>[c.key,c.default??""])));page=Math.floor((records.length-1)/size);markEdited();render();recalc();}),
-      U.button("恢复演示",()=>{
+      U.button("恢复初始",()=>{
         snapshot("demo");
         records=config.examples.map(r=>({...r}));
         setParams(Object.fromEntries((config.parameters||[]).map(p=>[p[1],p[2]])));

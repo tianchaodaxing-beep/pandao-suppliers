@@ -1,2 +1,115 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="设置价格、质量、交期和服务权重，比较供应商评分。"><meta name="color-scheme" content="light"><link rel="icon" href="data:,"><title>供应商评分比较器 · PANDAO</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="extended.css"></head><body><noscript>请启用浏览器的脚本功能后使用此工具。</noscript><script src="vendor/xlsx.full.min.js"></script><script src="core.js"></script><script src="i18n.js"></script><script src="panda.js"></script><script src="ui.js"></script><script src="planning.js"></script><script src="editor.js"></script><script src="app.js"></script></body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; connect-src 'none'; object-src 'none'; style-src 'self' file: 'unsafe-inline'; form-action 'none'">
+<title>供应商评分比较器 · PANDAO</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<noscript>请启用 JavaScript</noscript>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="13" height="13" rx="4" fill="#2563eb"/><rect x="11" y="3" width="11" height="11" rx="4" fill="#e5264b" stroke="#fff" stroke-width="1.6"/></svg><b>PANDAO</b></div>
+    <nav class="nav" id="nav" aria-label="PANDAO">
+      <button type="button" data-view="board"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-7"/></svg><span data-en="Dashboard">选型仪表盘</span></button>
+      <button type="button" data-view="compare"><svg viewBox="0 0 24 24"><path d="M5 6h4l6 12h4M5 18h4l6-12h4"/></svg><span data-en="Two plans">两套对比</span></button>
+      <button type="button" data-view="scores"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg><span data-en="Scores">供应商打分</span></button>
+      <button type="button" data-view="sheet"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg><span data-en="A4 sheet">选型评估单</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="seg lang" id="lang"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button></div>
+      <a href="classic.html" data-en="Single-plan page">单套评分页</a>
+      <a href="https://github.com/tianchaodaxing-beep/pandao-open-tools" target="_blank" rel="noopener" data-en="All tools">全部工具</a>
+      <p data-en="Free for personal and non-commercial use">个人与非商用免费</p>
+      <p><span data-en="Commercial licence">商用授权</span><br>tianchaodaxing@gmail.com</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <h1 data-en="Supplier Score Comparison">供应商评分比较器</h1>
+      <div class="acts">
+        <button type="button" class="btn icon" id="undo" data-tip-zh="撤销上一步" data-tip-en="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button type="button" class="btn" id="load" data-en="Open plan">读取方案</button>
+        <button type="button" class="btn" id="save" data-en="Save plan">保存方案</button>
+        <button type="button" class="btn" id="csv" data-en="CSV">导出 CSV</button>
+        <button type="button" class="btn" id="xlsx" data-en="Excel">导出 Excel</button>
+        <button type="button" class="btn main-btn" id="print" data-en="Print A4">打印评估单</button>
+        <input type="file" id="load-file" accept=".json,application/json" hidden>
+      </div>
+    </header>
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+
+    <section class="view" id="view-board" hidden>
+      <div class="kpis" id="kpis"></div>
+      <div class="work">
+        <article class="card chart-card">
+          <div class="card-head">
+            <h2 id="chart-title"></h2>
+            <div class="seg" id="mode"><button type="button" data-mode="dims" data-en="By criterion">按评分项</button><button type="button" data-mode="sets" data-en="By weight set">按权重方案</button></div>
+          </div>
+          <div class="chart-tools">
+            <div class="seg small" id="plan"><button type="button" data-plan="A" data-en="Plan A">方案 A</button><button type="button" data-plan="B" data-en="Plan B">方案 B</button></div>
+            <div class="chips" id="presets"></div>
+          </div>
+          <div class="plot" id="plot"><div id="plot-svg"></div><div class="tip" id="tip" hidden></div></div>
+          <div class="legend" id="legend"></div>
+        </article>
+        <div class="slot" data-slot="board"></div>
+      </div>
+      <article class="card rank-card">
+        <div class="card-head"><h2 data-en="Two rankings side by side">两套排名并排</h2><button type="button" class="link" data-go="compare" data-en="See why places changed">查看换位原因</button></div>
+        <div class="rank-scroll"><table class="rank" id="rank"></table></div>
+      </article>
+    </section>
+
+    <section class="view" id="view-compare" hidden>
+      <div class="compare-grid">
+        <article class="card slope-card">
+          <div class="card-head"><h2 data-en="Plan A ranking → Plan B ranking">方案 A 排名 → 方案 B 排名</h2></div>
+          <div class="slope" id="slope"></div>
+        </article>
+        <article class="card why-card" id="why"></article>
+        <div class="slot" data-slot="compare"></div>
+      </div>
+      <article class="card">
+        <div class="card-head"><h2 data-en="Suppliers that changed place">换位供应商</h2></div>
+        <div class="rank-scroll"><table class="rank swaps" id="swaps"></table></div>
+      </article>
+    </section>
+
+    <section class="view" id="view-scores" hidden>
+      <article class="card scores-card">
+        <div class="card-head">
+          <h2 data-en="Supplier scores (0–100)">供应商打分（0 到 100 分）</h2>
+          <div class="acts"><div class="seg small" id="samples"></div>
+            <button type="button" class="btn" id="template" data-en="Template">下载模板</button>
+            <button type="button" class="btn" id="import" data-en="Import sheet">导入表格</button>
+            <button type="button" class="btn main-btn" id="add" data-en="Add supplier">增加一家</button>
+            <input type="file" id="import-file" accept=".xlsx,.xls,.csv,.tsv" hidden></div>
+        </div>
+        <div class="edit-scroll"><table class="edit" id="edit"></table></div>
+      </article>
+    </section>
+
+    <section class="view" id="view-sheet" hidden>
+      <div class="sheet-bar"><label><span data-en="Sheet title">采购项目</span><input id="project" type="text" maxlength="80"></label></div>
+      <article class="sheet" id="sheet"></article>
+    </section>
+  </main>
+</div>
+
+<aside class="card weights" id="weights"></aside>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="panda.js"></script>
+<script src="planning.js"></script>
+<script src="compare.js"></script>
+<script src="chart.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
