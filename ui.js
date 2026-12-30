@@ -69,6 +69,7 @@
   }
   function notice(message, error = false) {
     const n = document.querySelector("#notice");
+    if (!n) return;
     n.textContent = message;
     n.className = "notice show" + (error ? " error" : "");
     if (error) n.scrollIntoView({ block: "nearest" });
@@ -86,62 +87,126 @@
       }
     };
   }
-  function source(text) {
-    document.querySelector("#source").textContent = text;
+  function source(text, options = {}) {
+    const el = document.querySelector("#source");
+    const isDemo = options.isDemo === true;
+    if (el) {
+      el.hidden = isDemo;
+      el.textContent = isDemo ? "" : text;
+    }
+  }
+  async function copyText(value) {
+    const text = String(value ?? "");
+    if (!text) throw Error("没有可复制的内容");
+    if (navigator.clipboard && window.isSecureContext) {
+      const done = await navigator.clipboard
+        .writeText(text)
+        .then(() => true, () => false);
+      if (done) return true;
+    }
+    const area = h("textarea", { readonly: "readonly", "aria-hidden": "true" });
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.top = "-2000px";
+    area.style.left = "0";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    area.remove();
+    if (!ok) throw Error("浏览器不允许复制，请手动选中文字复制");
+    return true;
+  }
+  function presets(key) {
+    const planning = root.Planning;
+    if (!planning || !planning.presets) return [];
+    const list = planning.presets[key] || [];
+    return list.map((p) => planning.clonePreset(p));
   }
   function mount(meta) {
     document.title = meta.title + " · PANDAO";
     clear(document.body);
-    document.body.append(
-      h("header", { class: "topbar" }, [
-        h("div", { class: "brand", text: "PANDAO 工具" }),
+    const sidebar = h("aside", { class: "sidebar" }, [
+      h("div", { class: "brand" }, [
+        h("span", { class: "brand-mark", "aria-hidden": "true", text: "◈" }),
+        h("span", { class: "brand-name", text: "PANDAO" }),
+      ]),
+      h(
+        "nav",
+        { class: "nav", "aria-label": "工具分区" },
+        (meta.nav || []).map((item) =>
+          h("a", {
+            class: "nav-item" + (item.active ? " is-active" : ""),
+            href: item.href,
+            text: item.label,
+          }),
+        ),
+      ),
+      h("div", { class: "sidebar-foot" }, [
         h("a", {
           href: "https://github.com/tianchaodaxing-beep/pandao-open-tools",
           target: "_blank",
           rel: "noopener",
           text: "全部工具 ↗",
         }),
-      ]),
-    );
-    const input = h("div", { class: "input-col" }),
-      output = h("div", { class: "output-col" });
-    const main = h("main", { class: "layout" }, [
-      h("div", { class: "intro" }, [
-        h("div", { class: "mark", "aria-hidden": true, text: meta.icon }),
-        h("div", {}, [
-          h("p", { class: "eyebrow", text: meta.category }),
-          h("h1", { text: meta.title }),
-          h("p", { class: "subtitle", text: meta.description }),
-        ]),
-      ]),
-      h("div", { class: "source" }, [
-        h("span", { id: "source", text: "演示数据" }),
         h("span", { class: "tag", text: "数据在本机处理" }),
       ]),
-      h("div", {
-        id: "notice",
-        role: "status",
-        "aria-live": "polite",
-        class: "notice",
-      }),
+    ]);
+    const tools = h("div", { class: "topbar-tools" });
+    const topbar = h("header", { class: "topbar" }, [
+      h("div", { class: "topbar-title" }, [
+        h("p", { class: "eyebrow", text: meta.category }),
+        h("h1", { text: meta.title }),
+        h("p", { class: "subtitle", text: meta.description }),
+      ]),
+      tools,
+    ]);
+    const input = h("div", { class: "input-col" }),
+      output = h("div", { class: "output-col" });
+    const sourceBar = h("div", { class: "source-bar" }, [
+      h("span", { id: "source", hidden: true }),
+      h("span", { class: "tag", text: "本机计算 · 不上传" }),
+    ]);
+    const noticeEl = h("div", {
+      id: "notice",
+      role: "status",
+      "aria-live": "polite",
+      class: "notice",
+    });
+    const main = h("main", { class: "content" }, [
+      sourceBar,
+      noticeEl,
       h("div", { class: "workspace" }, [input, output]),
     ]);
-    document.body.append(
-      main,
-      h("footer", {}, [
-        h("span", { class: "license" }, [
-          "个人与非商用免费 · 商用授权联系 ",
-          h("a", { href: "mailto:tianchaodaxing@gmail.com", text: "tianchaodaxing@gmail.com" }),
-        ]),
-        h("a", {
-          href: meta.repo + "/issues",
-          target: "_blank",
-          rel: "noopener",
-          text: "使用反馈与定制需求 ↗",
+    const footer = h("footer", {}, [
+      h("div", { class: "license", raw: true }, [
+        h("p", {
+          text: "个人与非商用免费 · 商用授权联系 tianchaodaxing@gmail.com",
+        }),
+        h("p", {
+          class: "license-en",
+          text: "Free for personal and non-commercial use · Commercial licensing: tianchaodaxing@gmail.com",
         }),
       ]),
+      h("a", {
+        href: meta.repo + "/issues",
+        target: "_blank",
+        rel: "noopener",
+        text: "使用反馈与定制需求 ↗",
+      }),
+    ]);
+    document.body.append(
+      h("div", { class: "app" }, [
+        sidebar,
+        h("div", { class: "main" }, [topbar, main, footer]),
+      ]),
     );
-    return { input, output };
+    return { input, output, tools, sidebar, topbar };
   }
   function table(columns, rows) {
     const head = h(
@@ -160,18 +225,19 @@
         h(
           "tr",
           {},
-          columns.map((c) =>
-            h("td", {
+          columns.map((c) => {
+            const tone = typeof c.tone === "function" ? c.tone(row) : "";
+            return h("td", {
               raw: !(c.translate || c.key === "status" || c.key === "state" || c.label === "状态" || c.label === "关键任务"),
-              class: c.wrap ? "wrap" : c.number ? "numeric" : "",
+              class: (c.wrap ? "wrap " : "") + (c.number ? "numeric " : "") + (tone ? "tone-" + tone : ""),
               text:
                 typeof c === "string"
                   ? (row[c] ?? "")
                   : typeof c.value === "function"
                     ? c.value(row)
                     : (row[c.key] ?? ""),
-            }),
-          ),
+            });
+          }),
         ),
       ),
     );
@@ -182,7 +248,7 @@
       "div",
       { class: "metrics" },
       items.map((i) =>
-        h("div", { class: "metric" }, [
+        h("div", { class: "metric" + (i[3] ? " tone-" + i[3] : "") }, [
           h("div", { class: "label", text: i[0] }),
           h("div", { class: "value", text: i[1] }),
           h("div", { class: "unit", text: i[2] || "" }),
@@ -302,13 +368,13 @@
       input,
     ]);
   }
-  function dataPanel(title, template, onRead) {
+  function dataPanel(title, template, onRead, expectedHeaders = []) {
     const p = panel(title);
     p.append(
       fileInput("选择表格", async (f) => {
-        const data = await readRows(f);
+        const data = await readRows(f, [], expectedHeaders);
         await onRead(data);
-        source("文件：" + f.name);
+        source("文件：" + f.name, { isDemo: false });
         notice("已读取 " + data.rows.length + " 行");
       }),
       actions(
@@ -330,6 +396,8 @@
     notice,
     run,
     source,
+    copyText,
+    presets,
     mount,
     table,
     metrics,
